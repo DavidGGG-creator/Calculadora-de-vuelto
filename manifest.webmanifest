@@ -1,0 +1,13 @@
+{
+  "name": "Vuelto — Calculadora para negocios",
+  "short_name": "Vuelto",
+  "description": "Calculadora sencilla de vuelto.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c100e",
+  "theme_color": "#101411",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

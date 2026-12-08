@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101411">
+  <meta name="description" content="Calculadora sencilla de vuelto para negocios.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Vuelto — Calculadora</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c100e;
+      --panel: #151c18;
+      --panel-2: #1b241e;
+      --line: #29352d;
+      --text: #f2f6f2;
+      --muted: #9ba99f;
+      --green: #76e0a1;
+      --green-dark: #183b29;
+      --red: #ff8585;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: max(24px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+      background: radial-gradient(ellipse at 50% -10%, #1b3024 0%, var(--bg) 55%);
+      color: var(--text); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex; justify-content: center;
+    }
+    main { width: 100%; max-width: 440px; margin: auto; }
+    header { display: flex; align-items: center; gap: 13px; margin: 8px 2px 30px; }
+    .logo {
+      width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center;
+      background: linear-gradient(145deg, #286442, #163c29); border: 1px solid #39734f;
+      box-shadow: 0 8px 24px #0005;
+    }
+    .logo svg { width: 25px; height: 25px; }
+    h1 { font-size: 20px; margin: 0; letter-spacing: -.4px; }
+    .subtitle { color: var(--muted); font-size: 13px; margin-top: 3px; }
+    .eyebrow { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 1.15px; text-transform: uppercase; margin: 0 0 10px 2px; }
+    .field { margin-bottom: 20px; }
+    label { display: block; color: #c5d0c8; font-size: 14px; font-weight: 600; margin: 0 0 9px 2px; }
+    .input-wrap {
+      display: flex; align-items: center; background: var(--panel); border: 1px solid var(--line);
+      border-radius: 16px; padding: 0 16px; min-height: 66px; transition: border-color .15s, box-shadow .15s;
+    }
+    .input-wrap:focus-within { border-color: #5bb980; box-shadow: 0 0 0 3px #5bb98020; }
+    .currency { color: var(--muted); font-size: 22px; margin-right: 10px; }
+    input {
+      width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text);
+      font: 600 25px/1.2 system-ui, sans-serif; letter-spacing: -.5px;
+    }
+    input::placeholder { color: #627067; }
+    .result {
+      margin-top: 29px; padding: 23px 21px 22px; border: 1px solid #315b40; border-radius: 20px;
+      background: linear-gradient(145deg, #192b20, #142019); box-shadow: 0 14px 38px #0004;
+    }
+    .result-label { color: #b7c9bd; font-size: 12px; font-weight: 700; letter-spacing: 1.1px; }
+    .amount { color: var(--green); font-size: clamp(36px, 10vw, 48px); font-weight: 750; letter-spacing: -1.5px; margin-top: 8px; overflow-wrap: anywhere; }
+    .message { color: #b7c9bd; font-size: 13px; margin-top: 7px; }
+    .result.insufficient { border-color: #713b3b; background: linear-gradient(145deg, #2a1c1c, #1c1717); }
+    .result.insufficient .amount { color: var(--red); }
+    .hint { color: #77867c; text-align: center; font-size: 12px; margin: 22px 12px 0; line-height: 1.5; }
+    button {
+      width: 100%; min-height: 52px; margin-top: 17px; border: 1px solid var(--line); border-radius: 14px;
+      color: #d9e5dc; background: #1b241e; font: 650 14px system-ui, sans-serif;
+    }
+    button:active { transform: scale(.99); background: #26352b; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#e6fff0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2"/>
+        </svg>
+      </div>
+      <div><h1>Vuelto</h1><div class="subtitle">Calculadora para negocios</div></div>
+    </header>
+
+    <p class="eyebrow">Nueva cuenta</p>
+
+    <section class="field">
+      <label for="total">Total de la compra</label>
+      <div class="input-wrap"><span class="currency">$</span><input id="total" type="number" inputmode="decimal" min="0" step="1" placeholder="0" autocomplete="off"></div>
+    </section>
+
+    <section class="field">
+      <label for="pago">Dinero recibido</label>
+      <div class="input-wrap"><span class="currency">$</span><input id="pago" type="number" inputmode="decimal" min="0" step="1" placeholder="0" autocomplete="off"></div>
+    </section>
+
+    <section id="result" class="result" aria-live="polite">
+      <div class="result-label">VUELTO A ENTREGAR</div>
+      <div id="amount" class="amount">$ 0</div>
+      <div id="message" class="message">Ingresá el total y el dinero recibido.</div>
+    </section>
+
+    <button id="clear" type="button">Limpiar cuenta</button>
+    <p class="hint">Simple, rápido y claro. Los importes se calculan en pesos argentinos.</p>
+  </main>
+  <script>
+    const totalInput = document.getElementById('total');
+    const pagoInput = document.getElementById('pago');
+    const result = document.getElementById('result');
+    const amount = document.getElementById('amount');
+    const message = document.getElementById('message');
+    const money = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });
+
+    function update() {
+      const totalText = totalInput.value.trim();
+      const pagoText = pagoInput.value.trim();
+      result.classList.remove('insufficient');
+
+      if (!totalText || !pagoText) {
+        amount.textContent = '$ 0';
+        message.textContent = 'Ingresá el total y el dinero recibido.';
+        return;
+      }
+      const total = Number(totalText);
+      const pago = Number(pagoText);
+      if (!Number.isFinite(total) || !Number.isFinite(pago) || total < 0 || pago < 0) {
+        amount.textContent = '—';
+        message.textContent = 'Ingresá importes válidos.';
+        return;
+      }
+      const difference = pago - total;
+      if (difference < 0) {
+        result.classList.add('insufficient');
+        amount.textContent = '$ ' + money.format(Math.abs(difference));
+        message.textContent = 'Falta dinero para completar el pago.';
+      } else {
+        amount.textContent = '$ ' + money.format(difference);
+        message.textContent = 'Vuelto listo para entregar.';
+      }
+    }
+    totalInput.addEventListener('input', update);
+    pagoInput.addEventListener('input', update);
+    document.getElementById('clear').addEventListener('click', () => {
+      totalInput.value = '';
+      pagoInput.value = '';
+      update();
+      totalInput.focus();
+    });
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>
